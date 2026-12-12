@@ -21,7 +21,7 @@ on:
         required: true
         type: string
       push_to_hub:
-        description: 'Publish image to Docker Hub for main branch'
+        description: 'Publish image to Docker Hub'
         required: true
         type: boolean
     secrets:
@@ -48,15 +48,15 @@ jobs:
           BUILD_CONTEXT: ${{ inputs.context }}
         run: docker build -f "$DOCKERFILE" -t "$IMAGE_REPOSITORY:$IMAGE_TAG" "$BUILD_CONTEXT"
 
-      - name: Save image for feature and bugfix branches
-        if: ${{ github.ref != 'refs/heads/main' || !inputs.push_to_hub }}
+      - name: Save image for runs without publishing
+        if: ${{ !inputs.push_to_hub }}
         env:
           IMAGE_REPOSITORY: ${{ inputs.image_repository }}
           IMAGE_TAG: ${{ inputs.image_tag }}
         run: docker save "$IMAGE_REPOSITORY:$IMAGE_TAG" -o docker-image.tar
 
       - name: Upload Docker image artifact
-        if: ${{ github.ref != 'refs/heads/main' || !inputs.push_to_hub }}
+        if: ${{ !inputs.push_to_hub }}
         uses: actions/upload-artifact@v4
         with:
           name: docker-image-${{ inputs.component }}
@@ -65,14 +65,14 @@ jobs:
           if-no-files-found: error
 
       - name: Log in to Docker Hub
-        if: ${{ github.ref == 'refs/heads/main' && inputs.push_to_hub }}
+        if: ${{ inputs.push_to_hub }}
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.dockerhub_username }}
           password: ${{ secrets.dockerhub_token }}
 
       - name: Push Docker image to Docker Hub
-        if: ${{ github.ref == 'refs/heads/main' && inputs.push_to_hub }}
+        if: ${{ inputs.push_to_hub }}
         env:
           IMAGE_REPOSITORY: ${{ inputs.image_repository }}
           IMAGE_TAG: ${{ inputs.image_tag }}

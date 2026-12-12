@@ -74,7 +74,7 @@ kubectl --context kind-lab4 -n ingress-system port-forward svc/traefik 8080:80
 
 4. Зніми `helm lint` та `helm package` з розділу вище. У GitHub Actions відкрий успішний запуск **Lab 4 - Application and Helm CI** і зніми три завдання збірки, завдання `helm-chart` та артефакт `helm-webapp`. У Docker Hub зніми три репозиторії з опублікованими тегами.
 
-На гілках `feature/*` і `bugfix/*` CI зберігає Docker-образи як окремі артефакти. Публікація в Docker Hub працює для `main` з налаштованими `DOCKERHUB_USERNAME` та `DOCKERHUB_TOKEN` і правом запису до всіх трьох репозиторіїв. Helm-архів завантажується в артефакти на всіх цих гілках.
+Після push до `feature/*` і `bugfix/*` CI зберігає Docker-образи як окремі артефакти. Push до `main` публікує тег `latest`. Коли workflow доступний у гілці за замовчуванням, його також можна запустити з **Run workflow** та увімкнути `publish_images`, щоб опублікувати три образи з тегом SHA коміту. Для публікації потрібні `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` і право запису до всіх трьох репозиторіїв. Для встановлення образів з тегом коміту передай `--set-string imageTag=<SHA>`. Helm-архів завантажується в артефакти кожного успішного запуску.
 
 ## Початковий API з лабораторної роботи №1
 
