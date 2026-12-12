@@ -1,6 +1,12 @@
-name: Lab 2 - FastAPI CI
+name: Lab 4 - Application and Helm CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      publish_images:
+        description: Publish images to Docker Hub with the commit SHA as the tag
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -28,18 +34,57 @@ jobs:
       - name: Install dependencies and check code
         run: |
           python -m pip install -r requirements-dev.txt
-          python -m compileall -q app tests
+          python -m compileall -q app migrations tests
 
       - name: Run unit tests
         run: python -m pytest -q
 
   docker-pack-n-push:
     needs: build-n-test
+    strategy:
+      matrix:
+        include:
+          - repository: yunkaaz/fastapi-ci-cd-lab1
+            component: api
+            dockerfile: Dockerfile
+            context: .
+          - repository: yunkaaz/fastapi-ci-cd-lab1-frontend
+            component: frontend
+            dockerfile: frontend/Dockerfile
+            context: frontend
+          - repository: yunkaaz/fastapi-ci-cd-lab1-migrations
+            component: migrations
+            dockerfile: Dockerfile.migrations
+            context: .
     uses: ./.github/workflows/docker-pack-n-push.yml
     with:
-      image_repository: 'yunkaaz/fastapi-ci-cd-lab1'
-      image_tag: 'latest'
-      push_to_hub: ${{ github.ref == 'refs/heads/main' }}
+      image_repository: ${{ matrix.repository }}
+      component: ${{ matrix.component }}
+      dockerfile: ${{ matrix.dockerfile }}
+      context: ${{ matrix.context }}
+      image_tag: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'latest' }}
+      push_to_hub: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_images || github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     secrets:
       dockerhub_username: ${{ secrets.DOCKERHUB_USERNAME }}
       dockerhub_token: ${{ secrets.DOCKERHUB_TOKEN }}
+
+  helm-chart:
+    needs: build-n-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.19.0
+      - name: Validate and render Helm Chart
+        run: |
+          helm lint k8s/webapp --strict
+          helm template lab k8s/webapp -n webapp-lab > /dev/null
+      - name: Package Helm Chart
+        run: helm package k8s/webapp --destination dist
+      - name: Upload Helm Chart
+        uses: actions/upload-artifact@v4
+        with:
+          name: helm-webapp
+          path: dist/*.tgz
+          if-no-files-found: error
