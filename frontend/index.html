@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог записів</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Каталог записів</h1>
+    <form id="editor">
+      <h2 id="editor-title">Новий запис</h2>
+      <label>Назва <input id="name" name="name" required maxlength="120"></label>
+      <label>Опис <textarea name="description" rows="3"></textarea></label>
+      <div class="actions">
+        <button type="submit">Зберегти</button>
+        <button type="button" class="secondary" id="cancel" hidden>Скасувати</button>
+      </div>
+    </form>
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Записи</h2>
+      <p id="status" role="status"></p>
+      <ul id="items"></ul>
+    </section>
+  </main>
+</body>
+</html>

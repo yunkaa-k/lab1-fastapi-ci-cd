@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-migrate-{{ .Release.Revision }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      restartPolicy: Never
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        - name: wait-for-postgres
+          image: {{ .Values.database.image | quote }}
+          command:
+            - sh
+            - -ec
+            - |
+              until pg_isready -h {{ .Release.Name }}-db -p {{ .Values.database.port }}; do sleep 2; done
+      containers:
+        - name: alembic
+          image: {{ printf "%s:%s" .Values.migration.repository .Values.imageTag | quote }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          env: {{ include "webapp.dbEnv" . | nindent 12 }}

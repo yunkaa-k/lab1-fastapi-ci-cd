@@ -8,3 +8,8 @@ tests
 requirements-dev.txt
 README.md
 azure-pipelines.yml
+tmp
+dist
+k8s
+*.docx
+*.zip

@@ -1,14 +1,28 @@
 from fastapi import FastAPI, HTTPException, Response, status
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.database import DatabaseItemRepository
 from app.models import Item, ItemInput
 from app.repository import ItemRepository
+from app.settings import database_url
 
 app = FastAPI(
     title="Items REST API",
     description="Basic CRUD web service for CI/CD laboratory work #1.",
     version="1.0.0",
 )
-repository = ItemRepository()
+url = database_url()
+repository = DatabaseItemRepository(url) if url else ItemRepository()
+
+
+@app.get("/healthz", include_in_schema=False)
+def health() -> dict[str, str]:
+    if isinstance(repository, DatabaseItemRepository):
+        try:
+            repository.check_ready()
+        except SQLAlchemyError:
+            raise HTTPException(status_code=503, detail="Database unavailable") from None
+    return {"status": "ok"}
 
 
 @app.get("/api/items", response_model=list[Item])

@@ -1,0 +1,25 @@
+imageTag: latest
+imagePullPolicy: IfNotPresent
+imagePullSecrets: []
+api:
+  repository: yunkaaz/fastapi-ci-cd-lab1
+  replicas: 1
+  port: 8000
+frontend:
+  repository: yunkaaz/fastapi-ci-cd-lab1-frontend
+  replicas: 1
+  port: 80
+migration:
+  repository: yunkaaz/fastapi-ci-cd-lab1-migrations
+database:
+  image: postgres:17-alpine
+  name: items
+  user: items
+  port: 5432
+  secretName: webapp-db
+  storage: 1Gi
+  storageClass: ""
+ingress:
+  enabled: true
+  className: traefik
+  host: localhost

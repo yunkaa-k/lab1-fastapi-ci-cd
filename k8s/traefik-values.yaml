@@ -1,0 +1,13 @@
+service:
+  spec:
+    type: ClusterIP
+ingressClass:
+  name: traefik
+  isDefaultClass: false
+providers:
+  kubernetesIngress:
+    enabled: true
+  kubernetesCRD:
+    enabled: false
+  kubernetesGateway:
+    enabled: false

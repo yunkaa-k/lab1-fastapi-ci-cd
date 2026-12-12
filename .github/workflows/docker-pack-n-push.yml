@@ -3,6 +3,15 @@ name: Reusable - Docker pack and push
 on:
   workflow_call:
     inputs:
+      component:
+        required: true
+        type: string
+      dockerfile:
+        required: true
+        type: string
+      context:
+        required: true
+        type: string
       image_repository:
         description: 'Docker Hub repository (username/repository)'
         required: true
@@ -35,7 +44,9 @@ jobs:
         env:
           IMAGE_REPOSITORY: ${{ inputs.image_repository }}
           IMAGE_TAG: ${{ inputs.image_tag }}
-        run: docker build -t "$IMAGE_REPOSITORY:$IMAGE_TAG" .
+          DOCKERFILE: ${{ inputs.dockerfile }}
+          BUILD_CONTEXT: ${{ inputs.context }}
+        run: docker build -f "$DOCKERFILE" -t "$IMAGE_REPOSITORY:$IMAGE_TAG" "$BUILD_CONTEXT"
 
       - name: Save image for feature and bugfix branches
         if: ${{ github.ref != 'refs/heads/main' || !inputs.push_to_hub }}
@@ -48,7 +59,7 @@ jobs:
         if: ${{ github.ref != 'refs/heads/main' || !inputs.push_to_hub }}
         uses: actions/upload-artifact@v4
         with:
-          name: docker-image
+          name: docker-image-${{ inputs.component }}
           path: docker-image.tar
           retention-days: 7
           if-no-files-found: error
