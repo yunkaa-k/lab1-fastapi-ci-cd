@@ -48,7 +48,7 @@ kubectl @k get cronjob users-db-backup -o "custom-columns=$cols"
 
 ```powershell
 kubectl @k get cronjob users-db-backup -o "custom-columns=$cols"
-kubectl @k delete cronjob users-db-backup
+kubectl @k delete cronjob users-db-backup --cascade=orphan
 kubectl @k wait --for=create cronjob/users-db-backup --timeout=45s
 kubectl @k get cronjob users-db-backup -o "custom-columns=$cols"
 kubectl @k logs deployment/databasebackup-controller --tail=10
