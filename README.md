@@ -1,5 +1,7 @@
 # FastAPI Items — лабораторна робота №4
 
+Лабораторна робота №5 — [резервне копіювання PostgreSQL у Kubernetes](backup/README.md).
+
 Вебінтерфейс показує записи та дозволяє їх створювати, редагувати й видаляти. Він звертається до FastAPI за відносним шляхом `/api/items`. У Kubernetes Traefik спрямовує `/` до frontend, а `/api` до backend. Backend працює з PostgreSQL через SQLAlchemy. PostgreSQL працює у StatefulSet з PVC, а окремий Job застосовує міграції Alembic.
 
 ## Перевірка та пакування Helm Chart
